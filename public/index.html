@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PenaBuku — Pembuat eBook dengan AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8ecf2;--panel:#fff;--ink:#16233a;--mute:#66728a;--line:#d8dee9;--acc:#0f766e;--accd:#0b5c56;--accbg:#e3f4f2;font-family:Figtree,system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#0e131d;--panel:#171f2e;--ink:#e8ecf4;--mute:#97a3b8;--line:#2a3447;--acc:#2bb3a7;--accd:#239a8f;--accbg:#173a3a}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100vh}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:.45rem .85rem;border-radius:8px;transition:background .15s}
+button:hover{background:var(--bg)}button.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}button.p:hover{background:var(--accd)}button:disabled{opacity:.55;cursor:progress}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.55rem .65rem;width:100%}
+.top{display:flex;align-items:center;gap:1rem;padding:.65rem 1.1rem;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:.55rem;font:600 1.2rem "Source Serif 4",serif}
+.logo{width:28px;height:28px;border-radius:7px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:1rem}
+.booktitle{flex:1;text-align:center;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions{display:flex;gap:.5rem;align-items:center}
+details.menu{position:relative}summary{list-style:none}summary::-webkit-details-marker{display:none}
+summary.btn{padding:.45rem .9rem;border-radius:8px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+.pop{position:absolute;right:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.3rem;min-width:170px;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:5;display:flex;flex-direction:column}
+.pop button{border:0;background:none;text-align:left}.pop button:hover{background:var(--bg)}
+main{flex:1;display:grid;grid-template-columns:250px minmax(0,1fr) 340px;gap:.8rem;padding:.8rem;min-height:0}
+.side,.work,.ai{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.sh{display:flex;justify-content:space-between;align-items:center;padding:.8rem .9rem .4rem}h3{margin:0;font-size:.95rem}
+.ic{padding:.2rem .6rem;font-size:.85rem;margin-left:.25rem}
+#chs{flex:1;overflow:auto;padding:.2rem .5rem}
+.ch{display:flex;gap:.6rem;padding:.55rem .6rem;border-radius:8px;cursor:pointer;font-size:.93rem;align-items:flex-start;border:1px solid transparent}
+.ch:hover{background:var(--bg)}.ch.on{background:var(--accbg);border-color:var(--acc)}
+.ch small{min-width:1.35rem;height:1.35rem;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:.72rem;color:var(--mute);margin-top:.05rem}.ch.on small{background:var(--acc);color:#fff}
+.wide{margin:.6rem}
+.bar{display:flex;gap:.6rem;align-items:center;padding:.65rem .9rem;border-bottom:1px solid var(--line)}
+#ct{flex:1;min-width:0;font:600 1.15rem "Source Serif 4",serif;border:0;background:transparent;padding:.3rem}
+.seg{display:flex;background:var(--bg);border-radius:8px;padding:3px}.seg button{border:0;background:none;padding:.3rem .8rem}.seg button.on{background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sheet{flex:1;min-height:0;background:var(--bg);padding:1rem;overflow:auto;display:flex;justify-content:center}
+.sheet>*{width:100%;max-width:740px;background:var(--panel);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.12);padding:2rem 2.4rem}
+#ed{resize:none;border:0;font:1.05rem/1.8 "Source Serif 4",serif}#pv{align-self:flex-start;min-height:100%;font:1.05rem/1.8 "Source Serif 4",serif}
+#pv h2{font-size:1.35rem;margin:1.2rem 0 .4rem}#pv p{margin:.7rem 0}
+.foot{display:flex;justify-content:space-between;padding:.45rem .9rem;border-top:1px solid var(--line);font-size:.82rem;color:var(--mute)}
+#chat{flex:1;overflow:auto;padding:.4rem .9rem;display:flex;flex-direction:column;gap:.55rem}
+.m{max-width:92%;padding:.55rem .75rem;border-radius:12px;background:var(--bg);font-size:.92rem;white-space:pre-wrap;align-self:flex-start}.m.u{background:var(--accbg);align-self:flex-end}
+.m .row{margin:.5rem 0 0}.empty{margin:auto;text-align:center;color:var(--mute);font-size:.9rem;padding:1rem;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;padding:.4rem .9rem}.chips button{font-size:.8rem;padding:.25rem .65rem;border-radius:99px;color:var(--mute)}
+.compose{display:flex;gap:.5rem;padding:.7rem .9rem;border-top:1px solid var(--line);align-items:flex-end}.compose textarea{resize:none}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);max-width:480px;width:92%;padding:1.4rem}dialog::backdrop{background:rgba(10,20,40,.55)}
+dialog h3{font-size:1.2rem}label{display:block;font-size:.82rem;margin:.75rem 0 .25rem;color:var(--mute)}.g2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.row{display:flex;gap:.5rem;margin-top:1rem}
+@media(max-width:1000px){body{height:auto}main{grid-template-columns:1fr}.side,.work,.ai{min-height:400px}.booktitle{display:none}.top{justify-content:space-between}.sheet>*{padding:1.2rem}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+</head><body>
+<header class="top"><div class="brand"><span class="logo">P</span>PenaBuku</div><div id="bt" class="booktitle"></div>
+<div class="actions"><button onclick="wiz.showModal()">Buku baru</button>
+<details class="menu"><summary class="btn">Ekspor</summary><div class="pop"><button onclick="exp('pdf')">Unduh PDF</button><button onclick="exp('docx')">Unduh Word (.docx)</button><button onclick="exp('html')">HTML</button><button onclick="exp('md')">Markdown</button><button onclick="exp('print')">Cetak / Simpan PDF</button></div></details></div></header>
+<main>
+<aside class="side"><div class="sh"><h3>Daftar isi</h3><div><button class="ic" onclick="addCh()" title="Tambah bab">+ Bab</button><button class="ic" onclick="delCh()" title="Hapus bab ini">Hapus</button></div></div><div id="chs"></div><button class="p wide" id="ba" onclick="writeAll()">Tulis semua bab</button></aside>
+<section class="work"><div class="bar"><input id="ct" aria-label="Judul bab" placeholder="Judul bab"><div class="seg"><button id="t0" class="on" onclick="tab(0)">Tulis</button><button id="t1" onclick="tab(1)">Pratinjau</button></div><button id="bw" class="p" onclick="writeCh(cur)">Tulis bab ini</button></div>
+<div class="sheet"><textarea id="ed" aria-label="Isi bab" placeholder="Isi bab muncul di sini. Tulis sendiri, atau minta AI lewat tombol di atas."></textarea><div id="pv" hidden></div></div>
+<div class="foot"><span id="st"></span><span id="wc"></span></div></section>
+<aside class="ai"><div class="sh"><h3>Asisten AI</h3></div><div id="chat"></div>
+<div class="chips"><button>Buat lebih santai</button><button>Tambah contoh nyata</button><button>Persingkat bab ini</button><button>Perbaiki tata bahasa</button></div>
+<div class="compose"><textarea id="q" rows="2" aria-label="Pesan untuk AI" placeholder="Tulis permintaanmu… (Enter kirim, Shift+Enter baris baru)"></textarea><button class="p" id="bs" onclick="send()">Kirim</button></div></aside>
+</main>
+<dialog id="wiz"><h3>Buat eBook baru</h3>
+<label>Judul kerja</label><input id="f_title"><label>Topik / ide utama</label><textarea id="f_topic" rows="3" placeholder="Apa isi buku ini?"></textarea>
+<label>Pembaca target</label><input id="f_aud" placeholder="mis. pemula usia 20–35 tahun">
+<div class="g2"><div><label>Bahasa</label><select id="f_lang"><option>Indonesia</option><option>English</option></select></div><div><label>Gaya tulisan</label><select id="f_tone"><option>santai dan ramah</option><option>formal dan akademis</option><option>praktis dan to-the-point</option><option>naratif dan bercerita</option></select></div>
+<div><label>Jumlah bab</label><input id="f_n" type="number" min="3" max="15" value="6"></div><div><label>Kata per bab</label><input id="f_w" type="number" min="200" max="1500" value="600"></div></div>
+<div class="row"><button onclick="wiz.close()">Batal</button><button class="p" id="bc" onclick="create()" style="margin-left:auto">Buat kerangka</button></div></dialog>
+<script>
+const $=s=>document.querySelector(s);
+let book=JSON.parse(localStorage.getItem("penabuku")||"null"),cur=0,chat=[];
+const save=()=>localStorage.setItem("penabuku",JSON.stringify(book));
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const st=t=>$("#st").textContent=t||"";
+function md(t){let h=esc(t).replace(/^#{1,3} (.*)$/gm,"<h2>$1</h2>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^[-*] (.*)$/gm,"<li>$1</li>").replace(/\*(.+?)\*/g,"<i>$1</i>");
+return h.split(/\n{2,}/).map(p=>/^<(h2|li)/.test(p.trim())?p.replace(/(<li>.*<\/li>\n?)+/g,m=>"<ul>"+m+"</ul>"):"<p>"+p.replace(/\n/g,"<br>")+"</p>").join("")}
+async function ai(system,messages,max=3000){const r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system,messages,max_tokens:max})});
+const d=await r.json();if(!r.ok)throw new Error(d.error||"Terjadi kesalahan");return d.text}
+const ctx=()=>`Kamu penulis eBook profesional. Judul: ${book.title}. Topik: ${book.topic}. Pembaca: ${book.aud}. Bahasa: ${book.lang}. Gaya: ${book.tone}. Jaga gaya dan istilah konsisten antarbab.\nDaftar isi:\n`+book.chapters.map((c,i)=>`${i+1}. ${c.title} — ${c.summary||""}`).join("\n");
+function busy(b){["#bw","#ba","#bs","#bc"].forEach(s=>$(s).disabled=b)}
+async function create(){const v=id=>$(id).value.trim();if(!v("#f_topic"))return alert("Isi topik dulu ya.");
+book={title:v("#f_title")||"Tanpa judul",topic:v("#f_topic"),aud:v("#f_aud")||"umum",lang:$("#f_lang").value,tone:$("#f_tone").value,words:+$("#f_w").value||600,chapters:[]};
+busy(true);st("Menyusun kerangka…");
+try{const t=await ai("Balas HANYA dengan JSON valid, tanpa teks lain.",[{role:"user",content:`Buat kerangka eBook dalam bahasa ${book.lang}. Topik: ${book.topic}. Judul kerja: ${book.title}. Pembaca: ${book.aud}. Jumlah bab: ${$("#f_n").value}. Format: {"title":"judul menarik","chapters":[{"title":"...","summary":"satu kalimat"}]}`}],1500);
+const j=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));book.title=j.title||book.title;book.chapters=j.chapters.map(c=>({title:c.title,summary:c.summary,content:""}));cur=0;chat=[];save();wiz.close();draw();st("Kerangka siap. Edit dulu kalau perlu, lalu klik “Tulis semua”.")}
+catch(e){st("Gagal: "+e.message)}busy(false)}
+async function writeCh(i){const c=book.chapters[i];if(!c)return;busy(true);st(`Menulis bab ${i+1}…`);
+try{c.content=await ai(ctx(),[{role:"user",content:`Tulis isi lengkap bab ${i+1} "${c.title}" (${c.summary||""}) sekitar ${book.words} kata dalam Markdown. Mulai dengan subjudul ##, tanpa judul bab, tanpa basa-basi pembuka.`}],3500);save();if(i===cur)draw();st("Selesai.")}
+catch(e){st("Gagal: "+e.message)}busy(false)}
+async function writeAll(){for(let i=0;i<book.chapters.length;i++){if(!book.chapters[i].content){cur=i;await writeCh(i);if($("#st").textContent.startsWith("Gagal"))return}}draw();st("Semua bab selesai.")}
+function draw(){if(!book)return wiz.showModal();$("#chs").innerHTML=book.chapters.map((c,i)=>`<div class="ch ${i==cur?"on":""}" onclick="go(${i})"><small>${i+1}</small><span>${esc(c.title)}</span></div>`).join("");
+const c=book.chapters[cur]||{title:"",content:""};$("#bt").textContent=book.title;$("#ct").value=c.title;$("#ed").value=c.content;$("#pv").innerHTML=md(c.content||"");
+$("#chat").innerHTML=chat.map((m,i)=>{const a=m.role==="assistant",x=/<chapter>([\s\S]*?)<\/chapter>/.exec(m.content);const t=esc(m.content.replace(/<chapter>[\s\S]*?<\/chapter>/,"").trim());
+return `<div class="m ${a?"":"u"}">${t}${x?`<div class="row"><button class="p" onclick="apply(${i})">Terapkan ke bab</button></div>`:""}</div>`}).join("");if(!chat.length)$("#chat").innerHTML='<div class="empty">Minta apa saja untuk bab ini.<br>AI akan menulis ulang dan kamu tinggal klik “Terapkan ke bab”.</div>';wc();$("#chat").scrollTop=1e9}
+function wc(){const t=$("#ed").value.trim();$("#wc").textContent=(t?t.split(/\s+/).length:0)+" kata"}
+const go=i=>{cur=i;draw()};
+const tab=p=>{$("#ed").hidden=!!p;$("#pv").hidden=!p;$("#t0").classList.toggle("on",!p);$("#t1").classList.toggle("on",!!p);if(p)$("#pv").innerHTML=md($("#ed").value)};
+$("#ed").oninput=e=>{book.chapters[cur].content=e.target.value;save();wc()};$("#ct").oninput=e=>{book.chapters[cur].title=e.target.value;save();$("#chs").children[cur].lastChild.textContent=e.target.value};
+function addCh(){book.chapters.push({title:"Bab baru",summary:"",content:""});cur=book.chapters.length-1;save();draw()}
+function delCh(){if(book.chapters.length>1&&confirm("Hapus bab ini?")){book.chapters.splice(cur,1);cur=Math.max(0,cur-1);save();draw()}}
+async function send(){const q=$("#q").value.trim();if(!q||!book)return;$("#q").value="";chat.push({role:"user",content:q});draw();busy(true);const c=book.chapters[cur];
+const sys=ctx()+`\n\nBab aktif (${cur+1}. ${c.title}):\n${c.content||"(masih kosong)"}\n\nJika pengguna meminta menulis/mengubah bab, kirim bab LENGKAP hasil revisi di dalam <chapter>...</chapter> plus 1 kalimat penjelasan di luar tag. Jika hanya bertanya, jawab singkat tanpa tag.`;
+try{chat.push({role:"assistant",content:await ai(sys,chat.slice(-10),3500)})}catch(e){chat.push({role:"assistant",content:"⚠ "+e.message})}busy(false);draw()}
+function apply(i){const x=/<chapter>([\s\S]*?)<\/chapter>/.exec(chat[i].content);if(x){book.chapters[cur].content=x[1].trim();save();draw();st("Revisi diterapkan.")}}
+function html(){const toc=book.chapters.map((c,i)=>`<li><a href="#c${i}">${esc(c.title)}</a></li>`).join("");
+return `<!doctype html><html lang="id"><meta charset="utf-8"><title>${esc(book.title)}</title><style>body{font:18px/1.75 Georgia,serif;max-width:680px;margin:auto;padding:2rem}.cv{page-break-after:always;text-align:center;padding-top:30vh}h1{font-size:2.6rem}h2.t{page-break-before:always}</style><div class="cv"><h1>${esc(book.title)}</h1></div><h2>Daftar Isi</h2><ol>${toc}</ol>${book.chapters.map((c,i)=>`<h2 class="t" id="c${i}">${esc(c.title)}</h2>${md(c.content)}`).join("")}</html>`}
+function dl(n,t,m){const a=document.createElement("a");a.href=URL.createObjectURL(t instanceof Blob?t:new Blob([t],{type:m}));a.download=n;a.click()}
+function blocks(t){const out=[];let para=[];const fl=()=>{if(para.length){out.push({t:"p",x:para.join(" ")});para=[]}};
+for(const raw of String(t||"").split("\n")){const l=raw.trim();let m;
+if(!l)fl();else if(m=/^#{1,3}\s+(.*)/.exec(l)){fl();out.push({t:"h",x:m[1]})}else if(m=/^[-*]\s+(.*)/.exec(l)){fl();out.push({t:"li",x:m[1]})}else para.push(l)}
+fl();return out}
+function runs(x){const r=[],re=/\*\*(.+?)\*\*|\*(.+?)\*/g;let i=0,m;while(m=re.exec(x)){if(m.index>i)r.push({text:x.slice(i,m.index)});r.push(m[1]?{text:m[1],b:1}:{text:m[2],i:1});i=re.lastIndex}if(i<x.length)r.push({text:x.slice(i)});return r}
+function pdf(n){if(typeof pdfMake==="undefined")return alert("Library PDF belum termuat. Cek koneksi internet lalu refresh.");
+const pr=x=>runs(x).map(r=>({text:r.text,bold:!!r.b,italics:!!r.i}));
+const c=[{text:book.title,style:"cover",pageBreak:"after"},{text:"Daftar Isi",style:"h1"},{ol:book.chapters.map(c=>c.title),pageBreak:"after"}];
+book.chapters.forEach((ch,i)=>{const t={text:ch.title,style:"h1"};if(i)t.pageBreak="before";c.push(t);let list=[];const fl=()=>{if(list.length){c.push({ul:list,margin:[0,0,0,8]});list=[]}};
+blocks(ch.content).forEach(b=>{if(b.t==="li")list.push({text:pr(b.x)});else{fl();c.push(b.t==="h"?{text:b.x,style:"h2"}:{text:pr(b.x),margin:[0,0,0,8]})}});fl()});
+pdfMake.createPdf({content:c,info:{title:book.title},defaultStyle:{fontSize:11,lineHeight:1.35},styles:{cover:{fontSize:30,bold:true,alignment:"center",margin:[0,200,0,0]},h1:{fontSize:20,bold:true,margin:[0,0,0,12]},h2:{fontSize:14,bold:true,margin:[0,10,0,6]}}}).download(n+".pdf")}
+async function word(n){if(typeof docx==="undefined")return alert("Library Word belum termuat. Cek koneksi internet lalu refresh.");
+const D=docx,tr=x=>runs(x).map(r=>new D.TextRun({text:r.text,bold:!!r.b,italics:!!r.i}));
+const ch=[new D.Paragraph({heading:D.HeadingLevel.TITLE,alignment:D.AlignmentType.CENTER,spacing:{before:3600},children:[new D.TextRun(book.title)]}),
+new D.Paragraph({heading:D.HeadingLevel.HEADING_1,pageBreakBefore:true,children:[new D.TextRun("Daftar Isi")]}),
+...book.chapters.map((c,i)=>new D.Paragraph({spacing:{after:80},children:[new D.TextRun((i+1)+". "+c.title)]}))];
+book.chapters.forEach(c=>{ch.push(new D.Paragraph({heading:D.HeadingLevel.HEADING_1,pageBreakBefore:true,children:[new D.TextRun(c.title)]}));
+blocks(c.content).forEach(b=>ch.push(b.t==="h"?new D.Paragraph({heading:D.HeadingLevel.HEADING_2,children:tr(b.x)}):b.t==="li"?new D.Paragraph({bullet:{level:0},children:tr(b.x)}):new D.Paragraph({spacing:{after:160,line:320},children:tr(b.x)})))});
+dl(n+".docx",await D.Packer.toBlob(new D.Document({title:book.title,sections:[{children:ch}]})))}
+function exp(f){if(!book)return;const n=(book.title||"ebook").replace(/[^\w-]+/g,"_");
+if(f==="md")dl(n+".md","# "+book.title+"\n\n"+book.chapters.map(c=>"## "+c.title+"\n\n"+c.content).join("\n\n"),"text/markdown");
+else if(f==="html")dl(n+".html",html(),"text/html");else if(f==="docx")word(n);else if(f==="pdf")pdf(n);else if(f==="print"){const w=open("","_blank");w.document.write(html());w.document.close();setTimeout(()=>w.print(),500)}}
+document.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{$("#q").value=b.textContent;$("#q").focus()});
+document.querySelectorAll(".pop button").forEach(b=>b.addEventListener("click",()=>b.closest("details").open=false));
+$("#q").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};
+draw();
+</script></body></html>
